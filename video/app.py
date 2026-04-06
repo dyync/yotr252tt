@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from datetime import datetime
 import os
 import uuid
-from diffusers import StableVideoDiffusionPipeline, DiffusionPipeline, StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
+from diffusers import StableVideoDiffusionPipeline, DiffusionPipeline, StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler, FluxPipeline
 from PIL import Image
 import torch
 import torch.nn as nn
@@ -53,10 +53,9 @@ def load_model():
         global current_model
         
         # Load the base model only (no LoRA adapters, avoids PEFT requirement)
-        current_model = StableDiffusionXLPipeline.from_pretrained(
-            "fluently/Fluently-XL-Final",
-            torch_dtype=torch.float16,
-            use_safetensors=True,
+        current_model = FluxPipeline.from_pretrained(
+            "black-forest-labs/FLUX.1-dev",
+            torch_dtype=torch.bfloat16, 
         ).to("cuda")
     
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] [load_model] [success] Model loaded!')
